@@ -1,0 +1,1 @@
+var json_bungur_49s_7 = {"type":"FeatureCollection","name":"bungur_49s_7","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:OGC:1.3:CRS84"}},"features":[{"type":"Feature","properties":{"Terminal":"Bungurasih"},"geometry":{"type":"Point","coordinates":[112.72478773251018,-7.350454194916309]}}]}
