@@ -1,639 +1,746 @@
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
-        <meta name="mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-capable" content="yes">
-        <link rel="stylesheet" href="css/leaflet.css">
-        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
-        <link rel="stylesheet" href="css/qgis2web.css">
-        <link rel="stylesheet" href="css/fontawesome-all.min.css">
-        <link rel="stylesheet" href="css/leaflet.photon.css">
-        <style>
-        html, body, #map {
-            width: 100%;
-            height: 100%;
-            padding: 0;
-            margin: 0;
-        }
-        </style>
-        <title></title>
-    </head>
-    <body>
-        <div id="map">
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOD 3D — Kawasan Terminal Purabaya, Bungurasih</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    :root {
+      --bg-top: #183a78;
+      --bg-mid: #3b5882;
+      --bg-warm: #c98638;
+      --bg-bottom: #e59e3c;
+      --panel: rgba(16, 33, 62, 0.75);
+      --panel-light: rgba(255, 255, 255, 0.95);
+      --ink-light: #ffffff;
+      --ink-soft: #e6eef8;
+      --ink-dark: #162232;
+      --muted-dark: #4c5d70;
+      --accent-orange: #e67e22;
+      --border-light: rgba(255, 255, 255, 0.22);
+      --border-dark: #d7dfe8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(
+        180deg,
+        var(--bg-top) 0%,
+        var(--bg-mid) 36%,
+        var(--bg-warm) 72%,
+        var(--bg-bottom) 100%
+      );
+      color: var(--ink-light);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    nav.topnav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(14, 29, 56, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0.65rem 1rem;
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      color: var(--ink-light);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 0.9rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-links a {
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: var(--accent-orange);
+      color: #ffffff;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    header.poster-hero {
+      background: var(--panel);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 1.75rem;
+      backdrop-filter: blur(6px);
+    }
+
+    .kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fbd38d;
+      margin-bottom: 0.5rem;
+    }
+
+    .poster-hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.25rem);
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.6rem;
+    }
+
+    .poster-hero .subhead {
+      font-size: clamp(0.95rem, 2vw, 1.18rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #f8fafc;
+      margin-bottom: 0.35rem;
+    }
+
+    .poster-hero .loc {
+      font-size: 0.98rem;
+      color: #fde68a;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .meta-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .ribbon {
+      display: inline-block;
+      background: linear-gradient(90deg, #d96b1c, #f09427);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.28rem 0.85rem;
+      border-radius: 4px;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1rem;
+    }
+
+    .glass-box {
+      background: var(--panel);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 1.25rem;
+      backdrop-filter: blur(6px);
+    }
+
+    .glass-box p, .glass-box li {
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+    }
+
+    .glass-box ol, .glass-box ul {
+      margin-left: 1.15rem;
+    }
+
+    .glass-box li {
+      margin-bottom: 0.45rem;
+    }
+
+    .method-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 0.7rem;
+    }
+
+    .pill strong {
+      display: block;
+      color: #fde68a;
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .pill span {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      display: block;
+      line-height: 1.4;
+    }
+
+    .dim-card {
+      background: var(--panel-light);
+      color: var(--ink-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 16px;
+      padding: 1.4rem;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .tab-btn {
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: var(--ink-dark);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #d96b1c;
+      color: #ffffff;
+      border-color: #d96b1c;
+    }
+
+    .dim-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+      margin-top: 0.5rem;
+    }
+
+    #map, .qgis-frame {
+      width: 100%;
+      height: 365px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    .qgis-frame {
+      display: none;
+    }
+
+    .map-caption {
+      margin-top: 0.65rem;
+      background: #eef4fb;
+      border-left: 4px solid var(--accent-orange);
+      padding: 0.65rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      color: var(--ink-dark);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.5rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      color: var(--ink-dark);
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+    }
+
+    th {
+      background: #e67e22;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+      margin: 0.65rem 0 0.9rem;
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-dark);
+      border-radius: 10px;
+      padding: 0.7rem;
+      text-align: center;
+    }
+
+    .metric-box strong {
+      display: block;
+      font-size: 1.2rem;
+      color: #b45309;
+    }
+
+    .metric-box span {
+      font-size: 0.76rem;
+      color: var(--muted-dark);
+    }
+
+    .score-highlight {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      margin-top: 0.6rem;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+    }
+
+    .score-big {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #c2410c;
+      line-height: 1;
+    }
+
+    .note-dark {
+      font-size: 0.85rem;
+      color: var(--muted-dark);
+      margin-top: 0.55rem;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem 1rem 2rem;
+      font-size: 0.82rem;
+      color: #fffbeb;
+    }
+
+    @media (max-width: 860px) {
+      .dim-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .method-pills {
+        grid-template-columns: 1fr;
+      }
+
+      .metric-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      #map, .qgis-frame {
+        height: 300px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .wrap {
+        padding: 1rem 0.75rem 2.25rem;
+      }
+
+      header.poster-hero, .glass-box, .dim-card {
+        padding: 1.1rem;
+        border-radius: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">TOD 3D • PURABAYA</a>
+      <div class="nav-links">
+        <a href="#pengantar">Pendahuluan</a>
+        <a href="#peta-tod">Peta Interaktif</a>
+        <a href="#diversity">Diversity</a>
+        <a href="#design">Design</a>
+        <a href="#density">Density</a>
+        <a href="#penutup">Penutup</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap" id="top">
+    <header class="poster-hero">
+      <div class="kicker">Departemen Perencanaan Wilayah dan Kota • ITS • Sistem Transportasi (B) • 2026</div>
+      <h1>TOD 3D</h1>
+      <div class="subhead">Analisis Kesesuaian Ruang Berbasis Transit Oriented Development</div>
+      <div class="loc">Kawasan Terminal Purabaya, Bungurasih</div>
+      <div class="meta-box">
+        <div><strong>Dosen Pembimbing:</strong> Siti Nurlaela, S.T., M.COM., Ph.D. &amp; Caesaryo Arif Wibowo, S.PWK., M.PWK.</div>
+        <div><strong>Penyusun:</strong> Mochammad Rheza Adi Putra (5015251007), Desita Eka Putri (5015251015), Nailassyra Ramadhani (5015251059), Putri Balqis Yuseva Burhanudin (5015251097), Flora Azizan Rimra (5015251142)</div>
+      </div>
+    </header>
+
+    <section class="grid-3" id="pengantar">
+      <div class="glass-box">
+        <div class="ribbon">Pendahuluan &amp; Wilayah</div>
+        <p>
+          Pertumbuhan penduduk dan aktivitas ekonomi di Metropolitan Surabaya meningkatkan kebutuhan pergerakan serta jumlah kendaraan bermotor (3.259.661 unit di Surabaya pada 2020). Terminal Purabaya di Desa Bungurasih, Kec. Waru, Kab. Sidoarjo merupakan simpul transit penyangga Surabaya yang dikaji kesesuaian ruangnya berdasarkan prinsip TOD 3D (Permen ATR/BPN No. 16 Tahun 2017) pada radius <strong>0–400 m</strong> (zona primer) dan <strong>400–800 m</strong> (zona sekunder), melintasi batas administrasi Sidoarjo dan bagian utara menuju Gayungan, Surabaya.
+        </p>
+      </div>
+
+      <div class="glass-box">
+        <div class="ribbon">Rumusan Masalah</div>
+        <ol>
+          <li>Bagaimana tingkat kepadatan penduduk (<em>density</em>) di kawasan Terminal Purabaya berdasarkan persebaran penduduk?</li>
+          <li>Bagaimana tingkat keberagaman penggunaan lahan (<em>diversity</em>) dan kondisi desain kawasan (<em>design</em>) berdasarkan jaringan jalan serta kelayakan jalur pejalan kaki?</li>
+          <li>Bagaimana tingkat kesesuaian ruang berdasarkan prinsip TOD 3D serta bagian kawasan mana yang perlu diprioritaskan?</li>
+        </ol>
+      </div>
+
+      <div class="glass-box">
+        <div class="ribbon">Metodologi 3D</div>
+        <div class="method-pills">
+          <div class="pill">
+            <strong>Density</strong>
+            <span>Dasymetric mapping (LULC, GHS-POP, GHS-BUILT-S, EPSG:32749) pada radius 0–400 m &amp; 400–800 m.</span>
+          </div>
+          <div class="pill">
+            <strong>Diversity</strong>
+            <span><em>Entropy Index</em> (LUM, skor 0–1) untuk menilai variasi fungsi lahan (<em>mixed-use</em>).</span>
+          </div>
+          <div class="pill">
+            <strong>Design</strong>
+            <span><em>Walkability Index</em> (6 subvariabel WI_1–WI_6, skor 1–5) pada segmen jalan.</span>
+          </div>
         </div>
-        <script src="js/qgis2web_expressions.js"></script>
-        <script src="js/leaflet.js"></script>
-        <script src="js/L.Control.Layers.Tree.min.js"></script>
-        <script src="js/leaflet.rotatedMarker.js"></script>
-        <script src="js/leaflet.pattern.js"></script>
-        <script src="js/leaflet-hash.js"></script>
-        <script src="js/Autolinker.min.js"></script>
-        <script src="js/rbush.min.js"></script>
-        <script src="js/labelgun.min.js"></script>
-        <script src="js/labels.js"></script>
-        <script src="js/leaflet.photon.js"></script>
-        <script src="data/JOIN400_1.js"></script>
-        <script src="data/JOIN800_2.js"></script>
-        <script src="data/JALANSEMUAdata_analisis_walkability__segmen_walkability_3.js"></script>
-        <script src="data/designjalan_4.js"></script>
-        <script src="data/800m_bungur_5.js"></script>
-        <script src="data/400m_bungur_6.js"></script>
-        <script src="data/bungur_49s_7.js"></script>
-        <script>
-        var map = L.map('map', {
-            zoomControl:false, maxZoom:28, minZoom:1
-        })
-        var hash = new L.Hash(map);
-        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
-        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
-        // remove popup's row if "visible-with-data"
-        function removeEmptyRowsFromPopupContent(content, feature) {
-         var tempDiv = document.createElement('div');
-         tempDiv.innerHTML = content;
-         var rows = tempDiv.querySelectorAll('tr');
-         for (var i = 0; i < rows.length; i++) {
-             var td = rows[i].querySelector('td.visible-with-data');
-             var key = td ? td.id : '';
-             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
-                 rows[i].parentNode.removeChild(rows[i]);
-             }
-         }
-         return tempDiv.innerHTML;
-        }
-        // modify popup if contains media
-        function addClassToPopupIfMedia(content, popup) {
-            var tempDiv = document.createElement('div');
-            tempDiv.innerHTML = content;
-            var imgTd = tempDiv.querySelector('td img');
-            if (imgTd) {
-                var src = imgTd.getAttribute('src');
-                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
-                    popup._contentNode.classList.add('media');
-                    setTimeout(function() {
-                        popup.update();
-                    }, 10);
-                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
-                    var audio = document.createElement('audio');
-                    audio.controls = true;
-                    audio.src = src;
-                    imgTd.parentNode.replaceChild(audio, imgTd);
-                    popup._contentNode.classList.add('media');
-                    setTimeout(function() {
-                        popup.setContent(tempDiv.innerHTML);
-                        popup.update();
-                    }, 10);
-                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
-                    var video = document.createElement('video');
-                    video.controls = true;
-                    video.src = src;
-                    video.style.width = "400px";
-                    video.style.height = "300px";
-                    video.style.maxHeight = "60vh";
-                    video.style.maxWidth = "60vw";
-                    imgTd.parentNode.replaceChild(video, imgTd);
-                    popup._contentNode.classList.add('media');
-                    // Aggiorna il popup quando il video carica i metadati
-                    video.addEventListener('loadedmetadata', function() {
-                        popup.update();
-                    });
-                    setTimeout(function() {
-                        popup.setContent(tempDiv.innerHTML);
-                        popup.update();
-                    }, 10);
-                } else {
-                    popup._contentNode.classList.remove('media');
-                }
-            } else {
-                popup._contentNode.classList.remove('media');
-            }
-        }
-        var zoomControl = L.control.zoom({
-            position: 'topleft'
-        }).addTo(map);
-        var bounds_group = new L.featureGroup([]);
-        function setBounds() {
-            if (bounds_group.getLayers().length) {
-                map.fitBounds(bounds_group.getBounds());
-            }
-        }
-        map.createPane('pane_GoogleSatellite_0');
-        map.getPane('pane_GoogleSatellite_0').style.zIndex = 400;
-        var layer_GoogleSatellite_0 = L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
-            pane: 'pane_GoogleSatellite_0',
-            opacity: 1.0,
-            attribution: '',
-            minZoom: 1,
-            maxZoom: 28,
-            minNativeZoom: 0,
-            maxNativeZoom: 20
-        });
-        layer_GoogleSatellite_0;
-        map.addLayer(layer_GoogleSatellite_0);
-        function pop_JOIN400_1(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Terminal'] !== null ? autolinker.link(String(feature.properties['Terminal']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Luas'] !== null ? autolinker.link(String(feature.properties['Luas']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['radius'] !== null ? autolinker.link(String(feature.properties['radius']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['norm_dnst_'] !== null ? autolinker.link(String(feature.properties['norm_dnst_']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['norm_dsgn_'] !== null ? autolinker.link(String(feature.properties['norm_dsgn_']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Entropy_me'] !== null ? autolinker.link(String(feature.properties['Entropy_me']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
-        }
+      </div>
+    </section>
 
-        function style_JOIN400_1_0() {
-            return {
-                pane: 'pane_JOIN400_1',
-                opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(255,115,0,1.0)',
-                interactive: false,
-            }
-        }
-        map.createPane('pane_JOIN400_1');
-        map.getPane('pane_JOIN400_1').style.zIndex = 401;
-        map.getPane('pane_JOIN400_1').style['mix-blend-mode'] = 'normal';
-        var layer_JOIN400_1 = new L.geoJson(json_JOIN400_1, {
-            attribution: '',
-            interactive: false,
-            dataVar: 'json_JOIN400_1',
-            layerName: 'layer_JOIN400_1',
-            pane: 'pane_JOIN400_1',
-            onEachFeature: pop_JOIN400_1,
-            style: style_JOIN400_1_0,
-        });
-        bounds_group.addLayer(layer_JOIN400_1);
-        map.addLayer(layer_JOIN400_1);
-        function pop_JOIN800_2(feature, layer) {
-            var popupContent = '<table>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
-        }
+    <section class="dim-card" id="peta-tod">
+      <div class="ribbon">Peta Interaktif Kawasan</div>
+      <div class="map-toolbar">
+        <button type="button" class="tab-btn active" id="btn-leaflet" onclick="switchMapMode('leaflet')">Peta Interaktif (Klik Fitur)</button>
+        <button type="button" class="tab-btn" id="btn-qgis" onclick="switchMapMode('qgis')">Embed Peta QGIS2Web</button>
+      </div>
+      <p class="note-dark" style="margin-top: 0;">
+        Klik marker Terminal Purabaya, lingkaran radius <strong>400 m</strong> &amp; <strong>800 m</strong>, atau segmen jalan pada peta untuk melihat detail data.
+      </p>
+      <div class="dim-layout">
+        <div>
+          <div id="map"></div>
+          <iframe
+            id="qgis-frame"
+            class="qgis-frame"
+            src="./qgis2web/index.html"
+            title="Peta QGIS2Web Terminal Purabaya"
+            loading="lazy"
+          ></iframe>
+          <div class="map-caption" id="map-detail">
+            <strong>Detail Klik:</strong> Klik elemen pada peta untuk melihat informasi zona atau segmen jalan.
+          </div>
+        </div>
 
-        function style_JOIN800_2_0() {
-            return {
-                pane: 'pane_JOIN800_2',
-                opacity: 1,
-                color: 'rgba(35,35,35,1.0)',
-                dashArray: '',
-                lineCap: 'butt',
-                lineJoin: 'miter',
-                weight: 1.0, 
-                fill: true,
-                fillOpacity: 1,
-                fillColor: 'rgba(174,255,0,1.0)',
-                interactive: false,
-            }
-        }
-        map.createPane('pane_JOIN800_2');
-        map.getPane('pane_JOIN800_2').style.zIndex = 402;
-        map.getPane('pane_JOIN800_2').style['mix-blend-mode'] = 'normal';
-        var layer_JOIN800_2 = new L.geoJson(json_JOIN800_2, {
-            attribution: '',
-            interactive: false,
-            dataVar: 'json_JOIN800_2',
-            layerName: 'layer_JOIN800_2',
-            pane: 'pane_JOIN800_2',
-            onEachFeature: pop_JOIN800_2,
-            style: style_JOIN800_2_0,
-        });
-        bounds_group.addLayer(layer_JOIN800_2);
-        map.addLayer(layer_JOIN800_2);
-        function pop_JALANSEMUAdata_analisis_walkability__segmen_walkability_3(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['short_name'] !== null ? autolinker.link(String(feature.properties['short_name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['alt_name'] !== null ? autolinker.link(String(feature.properties['alt_name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['tunnel'] !== null ? autolinker.link(String(feature.properties['tunnel']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['moped'] !== null ? autolinker.link(String(feature.properties['moped']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['mofa'] !== null ? autolinker.link(String(feature.properties['mofa']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['foot'] !== null ? autolinker.link(String(feature.properties['foot']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['bicycle'] !== null ? autolinker.link(String(feature.properties['bicycle']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['except'] !== null ? autolinker.link(String(feature.properties['except']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['oneway:conditional'] !== null ? autolinker.link(String(feature.properties['oneway:conditional']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['junction'] !== null ? autolinker.link(String(feature.properties['junction']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['motor_vehicle'] !== null ? autolinker.link(String(feature.properties['motor_vehicle']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['name:etymology:wikipedia'] !== null ? autolinker.link(String(feature.properties['name:etymology:wikipedia']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['name:etymology:wikidata'] !== null ? autolinker.link(String(feature.properties['name:etymology:wikidata']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['oneway:motorcar'] !== null ? autolinker.link(String(feature.properties['oneway:motorcar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['access'] !== null ? autolinker.link(String(feature.properties['access']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['width'] !== null ? autolinker.link(String(feature.properties['width']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['smoothness'] !== null ? autolinker.link(String(feature.properties['smoothness']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['operator'] !== null ? autolinker.link(String(feature.properties['operator']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['motorcar'] !== null ? autolinker.link(String(feature.properties['motorcar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['maxspeed'] !== null ? autolinker.link(String(feature.properties['maxspeed']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['lanes'] !== null ? autolinker.link(String(feature.properties['lanes']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['toll'] !== null ? autolinker.link(String(feature.properties['toll']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['motorcycle'] !== null ? autolinker.link(String(feature.properties['motorcycle']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['layer'] !== null ? autolinker.link(String(feature.properties['layer']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['destination:ref'] !== null ? autolinker.link(String(feature.properties['destination:ref']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['destination'] !== null ? autolinker.link(String(feature.properties['destination']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['bridge'] !== null ? autolinker.link(String(feature.properties['bridge']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['surface'] !== null ? autolinker.link(String(feature.properties['surface']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['ref'] !== null ? autolinker.link(String(feature.properties['ref']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['oneway'] !== null ? autolinker.link(String(feature.properties['oneway']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['name'] !== null ? autolinker.link(String(feature.properties['name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['int_ref'] !== null ? autolinker.link(String(feature.properties['int_ref']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['ID'] !== null ? autolinker.link(String(feature.properties['ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['trotoar'] !== null ? autolinker.link(String(feature.properties['trotoar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['WI_1'] !== null ? autolinker.link(String(feature.properties['WI_1']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['WI_2'] !== null ? autolinker.link(String(feature.properties['WI_2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['WI_3'] !== null ? autolinker.link(String(feature.properties['WI_3']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['WI_4'] !== null ? autolinker.link(String(feature.properties['WI_4']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['WI_5'] !== null ? autolinker.link(String(feature.properties['WI_5']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['WI_6'] !== null ? autolinker.link(String(feature.properties['WI_6']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['WI_7'] !== null ? autolinker.link(String(feature.properties['WI_7']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['WI_8'] !== null ? autolinker.link(String(feature.properties['WI_8']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
-        }
+        <div id="diversity">
+          <div class="ribbon" style="margin-bottom: 0.45rem;">Diversity — Entropy Index</div>
+          <p class="note-dark" style="margin-top: 0; margin-bottom: 0.5rem;">
+            Zona Primer (0–400 m, <em>k</em>=6): <strong>0,6499</strong> • Zona Sekunder (400–800 m, <em>k</em>=5): <strong>0,7068</strong>. Keduanya berada pada kategori keberagaman cukup baik/menengah-tinggi.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Penggunaan Lahan</th>
+                  <th class="num">0–400 m (m²)</th>
+                  <th class="num">Pi</th>
+                  <th class="num">400–800 m (m²)</th>
+                  <th class="num">Pi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Badan Air</td>
+                  <td class="num">7.950</td>
+                  <td class="num">0,0144</td>
+                  <td class="num">29.537</td>
+                  <td class="num">0,0191</td>
+                </tr>
+                <tr>
+                  <td>Badan Jalan</td>
+                  <td class="num">12.402</td>
+                  <td class="num">0,0225</td>
+                  <td class="num">195.370</td>
+                  <td class="num">0,1267</td>
+                </tr>
+                <tr>
+                  <td>Permukiman Perkotaan</td>
+                  <td class="num">337.407</td>
+                  <td class="num">0,6120</td>
+                  <td class="num">861.546</td>
+                  <td class="num">0,5585</td>
+                </tr>
+                <tr>
+                  <td>Peruntukan Industri</td>
+                  <td class="num">33.114</td>
+                  <td class="num">0,0601</td>
+                  <td class="num">396.553</td>
+                  <td class="num">0,2571</td>
+                </tr>
+                <tr>
+                  <td>Kawasan Transportasi</td>
+                  <td class="num">103.511</td>
+                  <td class="num">0,1877</td>
+                  <td class="num">-</td>
+                  <td class="num">-</td>
+                </tr>
+                <tr>
+                  <td>RTH</td>
+                  <td class="num">56.954</td>
+                  <td class="num">0,1033</td>
+                  <td class="num">59.480</td>
+                  <td class="num">0,0386</td>
+                </tr>
+                <tr>
+                  <td><strong>Total / LUM</strong></td>
+                  <td class="num"><strong>551.337</strong></td>
+                  <td class="num"><strong>0,6499</strong></td>
+                  <td class="num"><strong>1.542.485</strong></td>
+                  <td class="num"><strong>0,7068</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        function style_JALANSEMUAdata_analisis_walkability__segmen_walkability_3_0() {
-            return {
-                pane: 'pane_JALANSEMUAdata_analisis_walkability__segmen_walkability_3',
-                opacity: 1,
-                color: 'rgba(255,255,192,1.0)',
-                dashArray: '',
-                lineCap: 'square',
-                lineJoin: 'bevel',
-                weight: 1.0,
-                fillOpacity: 0,
-                interactive: false,
-            }
-        }
-        map.createPane('pane_JALANSEMUAdata_analisis_walkability__segmen_walkability_3');
-        map.getPane('pane_JALANSEMUAdata_analisis_walkability__segmen_walkability_3').style.zIndex = 403;
-        map.getPane('pane_JALANSEMUAdata_analisis_walkability__segmen_walkability_3').style['mix-blend-mode'] = 'normal';
-        var layer_JALANSEMUAdata_analisis_walkability__segmen_walkability_3 = new L.geoJson(json_JALANSEMUAdata_analisis_walkability__segmen_walkability_3, {
-            attribution: '',
-            interactive: false,
-            dataVar: 'json_JALANSEMUAdata_analisis_walkability__segmen_walkability_3',
-            layerName: 'layer_JALANSEMUAdata_analisis_walkability__segmen_walkability_3',
-            pane: 'pane_JALANSEMUAdata_analisis_walkability__segmen_walkability_3',
-            onEachFeature: pop_JALANSEMUAdata_analisis_walkability__segmen_walkability_3,
-            style: style_JALANSEMUAdata_analisis_walkability__segmen_walkability_3_0,
-        });
-        bounds_group.addLayer(layer_JALANSEMUAdata_analisis_walkability__segmen_walkability_3);
-        map.addLayer(layer_JALANSEMUAdata_analisis_walkability__segmen_walkability_3);
-        function pop_designjalan_4(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <th scope="row">name</th>\
-                        <td>' + (feature.properties['name'] !== null ? autolinker.link(String(feature.properties['name']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">trotoar</th>\
-                        <td>' + (feature.properties['trotoar'] !== null ? autolinker.link(String(feature.properties['trotoar']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">WI_1</th>\
-                        <td>' + (feature.properties['WI_1'] !== null ? autolinker.link(String(feature.properties['WI_1']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">WI_2</th>\
-                        <td>' + (feature.properties['WI_2'] !== null ? autolinker.link(String(feature.properties['WI_2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">WI_3</th>\
-                        <td>' + (feature.properties['WI_3'] !== null ? autolinker.link(String(feature.properties['WI_3']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">WI_4</th>\
-                        <td>' + (feature.properties['WI_4'] !== null ? autolinker.link(String(feature.properties['WI_4']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">WI_5</th>\
-                        <td>' + (feature.properties['WI_5'] !== null ? autolinker.link(String(feature.properties['WI_5']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">WI_6</th>\
-                        <td>' + (feature.properties['WI_6'] !== null ? autolinker.link(String(feature.properties['WI_6']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">Final Scor</th>\
-                        <td>' + (feature.properties['Final Scor'] !== null ? autolinker.link(String(feature.properties['Final Scor']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">Tingkat Ke</th>\
-                        <td>' + (feature.properties['Tingkat Ke'] !== null ? autolinker.link(String(feature.properties['Tingkat Ke']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
-        }
+    <section class="grid-3">
+      <div class="dim-card" id="design">
+        <div class="ribbon">Design — Walkability</div>
+        <div class="metric-strip">
+          <div class="metric-box">
+            <strong>20</strong>
+            <span>Segmen dianalisis</span>
+          </div>
+          <div class="metric-box">
+            <strong>95%</strong>
+            <span>Not Walkable (19)</span>
+          </div>
+          <div class="metric-box">
+            <strong>5%</strong>
+            <span>Waiting to Walk (1)</span>
+          </div>
+          <div class="metric-box">
+            <strong>0%</strong>
+            <span>Walkable (&gt;70)</span>
+          </div>
+        </div>
+        <div class="score-highlight">
+          <div class="score-big">34,70</div>
+          <div class="note-dark" style="margin: 0;">
+            <strong>Rata-rata Final Score</strong> (Subvariabel rata-rata: 2,13)<br />
+            Zona primer: 48,83 • Zona sekunder: 33,13 • Tertinggi: Bungurasih Timur (53,00)
+          </div>
+        </div>
+        <p class="note-dark">
+          Skor terendah (<strong>13,67</strong>) tercatat pada Jl. Joyoboyo, Jl. Siwalankerto 3 A, Jl. Letjen Sutoyo, dan Jl. Brigjend Katamso.
+        </p>
+      </div>
 
-        function style_designjalan_4_0(feature) {
-            switch(String(feature.properties['Tingkat Ke'])) {
-                case 'Not Walkable':
-                    return {
-                pane: 'pane_designjalan_4',
-                opacity: 1,
-                color: 'rgba(215,25,28,1.0)',
-                dashArray: '',
-                lineCap: 'square',
-                lineJoin: 'bevel',
-                weight: 1.0,
-                fillOpacity: 0,
-                interactive: true,
-            }
-                    break;
-                case 'Waiting to walk':
-                    return {
-                pane: 'pane_designjalan_4',
-                opacity: 1,
-                color: 'rgba(43,131,186,1.0)',
-                dashArray: '',
-                lineCap: 'square',
-                lineJoin: 'bevel',
-                weight: 1.0,
-                fillOpacity: 0,
-                interactive: true,
-            }
-                    break;
-                default:
-                    return {
-                pane: 'pane_designjalan_4',
-                opacity: 1,
-                color: 'rgba(133,182,111,1.0)',
-                dashArray: '',
-                lineCap: 'square',
-                lineJoin: 'bevel',
-                weight: 1.0,
-                fillOpacity: 0,
-                interactive: true,
-            }
-                    break;
-            }
-        }
-        map.createPane('pane_designjalan_4');
-        map.getPane('pane_designjalan_4').style.zIndex = 404;
-        map.getPane('pane_designjalan_4').style['mix-blend-mode'] = 'normal';
-        var layer_designjalan_4 = new L.geoJson(json_designjalan_4, {
-            attribution: '',
-            interactive: true,
-            dataVar: 'json_designjalan_4',
-            layerName: 'layer_designjalan_4',
-            pane: 'pane_designjalan_4',
-            onEachFeature: pop_designjalan_4,
-            style: style_designjalan_4_0,
-        });
-        bounds_group.addLayer(layer_designjalan_4);
-        map.addLayer(layer_designjalan_4);
-        function pop_800m_bungur_5(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Terminal'] !== null ? autolinker.link(String(feature.properties['Terminal']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Luas'] !== null ? autolinker.link(String(feature.properties['Luas']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
-        }
+      <div class="dim-card" id="density">
+        <div class="ribbon">Density — Dasymetric</div>
+        <p class="note-dark" style="margin-top: 0.25rem;">
+          Mengalokasikan data kependudukan (<strong>GHS-POP</strong>) dan bangunan (<strong>GHS-BUILT-S</strong>) berdasarkan proporsi luas permukaan bangunan pada area hunian (<strong>LULC</strong>) di radius 0–400 m dan 400–800 m (EPSG:32749).
+        </p>
+        <p class="note-dark">
+          <em>Siap diisi dengan nilai akhir disagregasi, kepadatan penduduk (Dp), dan kepadatan bangunan (Db) per zona.</em>
+        </p>
+      </div>
 
-        function style_800m_bungur_5_0() {
-            return {
-                pane: 'pane_800m_bungur_5',
-                opacity: 1,
-                color: 'rgba(228,26,28,1.0)',
-                dashArray: '',
-                lineCap: 'square',
-                lineJoin: 'bevel',
-                weight: 4.0,
-                fillOpacity: 0,
-                interactive: false,
-            }
-        }
-        map.createPane('pane_800m_bungur_5');
-        map.getPane('pane_800m_bungur_5').style.zIndex = 405;
-        map.getPane('pane_800m_bungur_5').style['mix-blend-mode'] = 'normal';
-        var layer_800m_bungur_5 = new L.geoJson(json_800m_bungur_5, {
-            attribution: '',
-            interactive: false,
-            dataVar: 'json_800m_bungur_5',
-            layerName: 'layer_800m_bungur_5',
-            pane: 'pane_800m_bungur_5',
-            onEachFeature: pop_800m_bungur_5,
-            style: style_800m_bungur_5_0,
-        });
-        bounds_group.addLayer(layer_800m_bungur_5);
-        map.addLayer(layer_800m_bungur_5);
-        function pop_400m_bungur_6(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Terminal'] !== null ? autolinker.link(String(feature.properties['Terminal']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Luas'] !== null ? autolinker.link(String(feature.properties['Luas']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['radius'] !== null ? autolinker.link(String(feature.properties['radius']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
-        }
+      <div class="dim-card">
+        <div class="ribbon">6 Subvariabel Design</div>
+        <p class="note-dark" style="margin-top: 0.25rem;">
+          <strong>WI_1</strong> Perawatan &amp; kebersihan • <strong>WI_2</strong> Permukaan jalur • <strong>WI_3</strong> Fasilitas penyeberangan • <strong>WI_4</strong> Fasilitas pendukung pedestrian • <strong>WI_5</strong> Hambatan/penghalang • <strong>WI_6</strong> Infrastruktur disabilitas.
+        </p>
+      </div>
+    </section>
 
-        function style_400m_bungur_6_0() {
-            return {
-                pane: 'pane_400m_bungur_6',
-                opacity: 1,
-                color: 'rgba(53,121,177,1.0)',
-                dashArray: '',
-                lineCap: 'square',
-                lineJoin: 'bevel',
-                weight: 4.0,
-                fillOpacity: 0,
-                interactive: false,
-            }
-        }
-        map.createPane('pane_400m_bungur_6');
-        map.getPane('pane_400m_bungur_6').style.zIndex = 406;
-        map.getPane('pane_400m_bungur_6').style['mix-blend-mode'] = 'normal';
-        var layer_400m_bungur_6 = new L.geoJson(json_400m_bungur_6, {
-            attribution: '',
-            interactive: false,
-            dataVar: 'json_400m_bungur_6',
-            layerName: 'layer_400m_bungur_6',
-            pane: 'pane_400m_bungur_6',
-            onEachFeature: pop_400m_bungur_6,
-            style: style_400m_bungur_6_0,
-        });
-        bounds_group.addLayer(layer_400m_bungur_6);
-        map.addLayer(layer_400m_bungur_6);
-        function pop_bungur_49s_7(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <th scope="row">Terminal</th>\
-                        <td>' + (feature.properties['Terminal'] !== null ? autolinker.link(String(feature.properties['Terminal']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
-        }
+    <section class="bottom-grid" id="penutup">
+      <div class="glass-box">
+        <div class="ribbon">Kesimpulan</div>
+        <ul>
+          <li><strong>Diversity:</strong> Cukup baik/menengah-tinggi (0,6499 primer &amp; 0,7068 sekunder), dengan dominasi permukiman di zona inti dan proporsi lebih merata di zona sekunder.</li>
+          <li><strong>Design:</strong> Mayoritas segmen (95%) masih <em>Not Walkable</em> (rata-rata skor 34,70); hanya Bungurasih Timur (53,00) yang masuk <em>Waiting to Walk</em>.</li>
+          <li><strong>Density:</strong> Pemetaan dasymetric pada radius 0–400 m dan 400–800 m membedakan karakteristik kepadatan area inti simpul transit dan kawasan sekitarnya.</li>
+        </ul>
+      </div>
 
-        function style_bungur_49s_7_0() {
-            return {
-                pane: 'pane_bungur_49s_7',
-        rotationAngle: 0.0,
-        rotationOrigin: 'center center',
-        icon: L.icon({
-            iconUrl: 'markers/bungur_49s_7.svg',
-            iconSize: [19.0, 19.0]
-        }),
-                interactive: true,
-            }
-        }
-        map.createPane('pane_bungur_49s_7');
-        map.getPane('pane_bungur_49s_7').style.zIndex = 407;
-        map.getPane('pane_bungur_49s_7').style['mix-blend-mode'] = 'normal';
-        var layer_bungur_49s_7 = new L.geoJson(json_bungur_49s_7, {
-            attribution: '',
-            interactive: true,
-            dataVar: 'json_bungur_49s_7',
-            layerName: 'layer_bungur_49s_7',
-            pane: 'pane_bungur_49s_7',
-            onEachFeature: pop_bungur_49s_7,
-            pointToLayer: function (feature, latlng) {
-                var context = {
-                    feature: feature,
-                    variables: {}
-                };
-                return L.marker(latlng, style_bungur_49s_7_0(feature));
-            },
-        });
-        bounds_group.addLayer(layer_bungur_49s_7);
-        map.addLayer(layer_bungur_49s_7);
-        setBounds();
-        </script>        
-    </body>
+      <div class="glass-box">
+        <div class="ribbon">Rekomendasi</div>
+        <ul>
+          <li><strong>Design:</strong> Perbaiki segmen <em>Not Walkable</em>, tata PKL &amp; parkir liar, kurangi konflik antarmoda, dan lengkapi penyeberangan, <em>guiding block</em>, <em>ramp</em>, serta lampu jalan.</li>
+          <li><strong>Diversity &amp; Density:</strong> Kembangkan fungsi campuran dan intensitas hunian/kegiatan sesuai KDB/KLB pada zona prioritas.</li>
+          <li><strong>Kebijakan &amp; Lanjutan:</strong> Koordinasikan lintas batas Sidoarjo–Surabaya, kaji penetapan TOD potensial, serta lanjutkan survei lapangan/5D–7D.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    Departemen Perencanaan Wilayah dan Kota — ITS • Laporan Sistem Transportasi (B), 2026
+  </footer>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script>
+    const purabayaCoord = [-7.3418, 112.7209];
+    const map = L.map("map").setView(purabayaCoord, 15);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const mapDetail = document.getElementById("map-detail");
+    function setMapDetail(text) {
+      mapDetail.innerHTML = "<strong>Detail Klik:</strong> " + text;
+    }
+
+    function switchMapMode(mode) {
+      const leafletEl = document.getElementById("map");
+      const qgisEl = document.getElementById("qgis-frame");
+      const btnLeaflet = document.getElementById("btn-leaflet");
+      const btnQgis = document.getElementById("btn-qgis");
+
+      if (mode === "qgis") {
+        leafletEl.style.display = "none";
+        qgisEl.style.display = "block";
+        btnQgis.classList.add("active");
+        btnLeaflet.classList.remove("active");
+        setMapDetail("Menampilkan embed <code>./qgis2web/index.html</code> (sesuaikan path jika file QGIS2Web berada di folder lain).");
+      } else {
+        qgisEl.style.display = "none";
+        leafletEl.style.display = "block";
+        btnLeaflet.classList.add("active");
+        btnQgis.classList.remove("active");
+        map.invalidateSize();
+        setMapDetail("Klik marker Terminal Purabaya, lingkaran radius 400 m &amp; 800 m, atau segmen jalan.");
+      }
+    }
+
+    const r800 = L.circle(purabayaCoord, {
+      radius: 800,
+      color: "#dc2626",
+      fillColor: "#fca5a5",
+      fillOpacity: 0.14,
+      weight: 2
+    }).addTo(map);
+    r800.bindPopup("<strong>Radius 800 m (Zona Sekunder)</strong><br/>Entropy Index: 0,7068");
+    r800.on("click", () => {
+      setMapDetail("Zona Sekunder (400–800 m) — Entropy Index: <strong>0,7068</strong>, Luas: <strong>1.542.485 m²</strong>, Rata-rata Walkability: <strong>33,13</strong>.");
+    });
+
+    const r400 = L.circle(purabayaCoord, {
+      radius: 400,
+      color: "#2563eb",
+      fillColor: "#93c5fd",
+      fillOpacity: 0.22,
+      weight: 2
+    }).addTo(map);
+    r400.bindPopup("<strong>Radius 400 m (Zona Primer)</strong><br/>Entropy Index: 0,6499");
+    r400.on("click", () => {
+      setMapDetail("Zona Primer (0–400 m) — Entropy Index: <strong>0,6499</strong>, Luas: <strong>551.337 m²</strong>, Rata-rata Walkability: <strong>48,83</strong>.");
+    });
+
+    const terminal = L.marker(purabayaCoord).addTo(map);
+    terminal.bindPopup("<strong>Terminal Purabaya</strong><br/>Bungurasih, Waru, Sidoarjo");
+    terminal.on("click", () => {
+      setMapDetail("<strong>Terminal Penumpang Tipe A Purabaya</strong> — Simpul transit utama kawasan studi.");
+    });
+
+    const segBT = L.polyline([[-7.3435, 112.7185], [-7.3446, 112.7205]], {
+      color: "#d97706",
+      weight: 5
+    }).addTo(map);
+    segBT.bindPopup("<strong>Bungurasih Timur</strong><br/>Skor: 53,00 (Waiting to Walk)");
+    segBT.on("click", () => {
+      setMapDetail("<strong>Bungurasih Timur</strong> — Skor Walkability: <strong>53,00</strong> (<em>Waiting to Walk</em>).");
+    });
+
+    const segJoyoboyo = L.polyline([[-7.3355, 112.7235], [-7.3385, 112.7242]], {
+      color: "#dc2626",
+      weight: 5
+    }).addTo(map);
+    segJoyoboyo.bindPopup("<strong>Jl. Joyoboyo</strong><br/>Skor: 13,67 (Not Walkable)");
+    segJoyoboyo.on("click", () => {
+      setMapDetail("<strong>Jl. Joyoboyo</strong> — Skor Walkability: <strong>13,67</strong> (<em>Not Walkable</em>).");
+    });
+  </script>
+</body>
 </html>
