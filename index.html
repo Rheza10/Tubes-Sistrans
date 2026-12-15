@@ -3,26 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Analisis TOD 3D Kawasan Terminal Purabaya — Bungurasih</title>
-  
-  <!-- Leaflet CSS untuk Peta Interaktif -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  
+  <title>Analisis Kesesuaian Ruang TOD 3D — Terminal Purabaya, Bungurasih</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
   <style>
     :root {
-      --navy-dark: #0b2545;
-      --navy-light: #134074;
-      --its-blue: #004b87;
+      --bg: #f3f6f9;
+      --surface: #ffffff;
+      --ink: #17222e;
+      --muted: #556677;
+      --navy: #0b2545;
+      --teal: #0e7c7b;
       --accent: #1565c0;
       --accent-soft: #e8f1fc;
-      --success: #16a34a;
-      --warning: #d97706;
-      --danger: #dc2626;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --ink: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #dce4ec;
     }
 
     * {
@@ -36,591 +33,469 @@
     }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
-      line-height: 1.6;
+      line-height: 1.7;
     }
 
-    /* Top Navigation */
     nav.topnav {
       position: sticky;
       top: 0;
       z-index: 1000;
-      background: rgba(11, 37, 69, 0.95);
+      background: rgba(11, 37, 69, 0.96);
       backdrop-filter: blur(8px);
-      border-bottom: 2px solid #004b87;
-      padding: 0.75rem 1rem;
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    .nav-container {
-      max-width: 1200px;
+    .nav-inner {
+      max-width: 1040px;
       margin: 0 auto;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 1rem;
+      justify-content: space-between;
+      gap: 0.75rem;
     }
 
     .nav-brand {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
       color: #ffffff;
-      text-decoration: none;
       font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .nav-brand img {
-      height: 32px;
-      width: auto;
+      font-size: 0.92rem;
+      text-decoration: none;
+      white-space: nowrap;
     }
 
     .nav-links {
       display: flex;
-      gap: 0.4rem;
+      gap: 0.35rem;
       overflow-x: auto;
-      white-space: nowrap;
       -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
     }
 
     .nav-links a {
-      color: #e2e8f0;
+      color: #dbeafe;
       text-decoration: none;
-      font-size: 0.8rem;
-      font-weight: 500;
-      padding: 0.35rem 0.65rem;
+      font-size: 0.82rem;
+      padding: 0.32rem 0.65rem;
       border-radius: 6px;
+      white-space: nowrap;
       transition: background 0.2s, color 0.2s;
     }
 
-    .nav-links a:hover, .nav-links a.active {
-      background: var(--accent);
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
     }
 
-    /* Hero Banner */
-    header.hero {
-      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-light) 50%, #086375 100%);
+    header.opening {
+      background: linear-gradient(135deg, var(--navy) 0%, #134074 58%, var(--teal) 100%);
       color: #ffffff;
-      padding: 3rem 1.25rem 4rem;
+      padding: 3.75rem 1.25rem 4.75rem;
       text-align: center;
-      position: relative;
     }
 
-    .hero-container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    .hero img.logo-its {
-      height: 75px;
-      width: auto;
-      margin-bottom: 1rem;
-    }
-
-    .hero .tag {
+    .opening-badge {
       display: inline-block;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 0.3rem 0.8rem;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 0.28rem 0.85rem;
       border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      margin-bottom: 1rem;
-      text-transform: uppercase;
-    }
-
-    .hero h1 {
-      font-size: clamp(1.5rem, 3.5vw, 2.3rem);
-      line-height: 1.25;
-      font-weight: 800;
+      font-size: 0.8rem;
       margin-bottom: 1rem;
     }
 
-    .hero p.subtitle {
-      color: #cbd5e1;
-      font-size: clamp(0.9rem, 1.8vw, 1.05rem);
-      max-width: 720px;
+    header.opening h1 {
+      font-size: clamp(1.55rem, 3.8vw, 2.55rem);
+      line-height: 1.22;
+      max-width: 880px;
+      margin: 0 auto 1rem;
+    }
+
+    header.opening p.lead {
+      max-width: 740px;
       margin: 0 auto 1.5rem;
+      color: #e2eef9;
+      font-size: clamp(0.95rem, 1.8vw, 1.08rem);
     }
 
-    .meta-team {
+    .cta-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 1.5rem;
-      font-size: 0.8rem;
-      background: rgba(0, 0, 0, 0.2);
-      padding: 0.8rem 1.2rem;
-      border-radius: 12px;
-      max-width: 800px;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.65rem 1.15rem;
+      border-radius: 9px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: var(--navy);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .opening-meta {
+      max-width: 860px;
       margin: 0 auto;
+      background: rgba(7, 24, 46, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 0.9rem 1.15rem;
+      font-size: 0.84rem;
+      color: #e2eef9;
+      display: grid;
+      gap: 0.35rem;
     }
 
-    .meta-team span strong {
-      color: #38bdf8;
-    }
-
-    /* Main Layout */
     main {
-      max-width: 1200px;
-      margin: -2rem auto 3rem;
+      max-width: 1040px;
+      margin: -2.25rem auto 3rem;
       padding: 0 1rem;
       display: grid;
-      gap: 1.75rem;
+      gap: 1.4rem;
     }
 
     section.card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.75rem;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+      border-radius: 14px;
+      padding: 1.65rem;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
     }
 
     h2 {
-      font-size: 1.25rem;
-      color: var(--navy-dark);
-      margin-bottom: 0.9rem;
+      font-size: 1.3rem;
+      color: var(--navy);
+      margin-bottom: 0.75rem;
+      padding-left: 0.7rem;
       border-left: 4px solid var(--accent);
-      padding-left: 0.75rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
     }
 
     h3 {
       font-size: 1.05rem;
-      color: var(--navy-light);
-      margin: 1.25rem 0 0.5rem;
-    }
-
-    p {
-      color: var(--ink);
-      font-size: 0.92rem;
-      margin-bottom: 0.8rem;
+      color: var(--navy);
+      margin: 1.25rem 0 0.45rem;
     }
 
     p + p {
-      margin-top: 0.5rem;
+      margin-top: 0.75rem;
     }
 
-    /* Grid KPI / Ringkasan Angka */
-    .kpi-container {
+    .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.75rem;
-      margin: 1rem 0;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1rem;
     }
 
-    .kpi-box {
-      background: #f1f5f9;
-      border-left: 4px solid var(--accent);
-      padding: 0.85rem;
-      border-radius: 8px;
+    .stat-box {
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
     }
 
-    .kpi-box .num {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--navy-dark);
+    .stat-box strong {
       display: block;
+      font-size: 1.3rem;
+      color: var(--accent);
     }
 
-    .kpi-box .label {
-      font-size: 0.75rem;
+    .stat-box span {
+      font-size: 0.86rem;
       color: var(--muted);
-      font-weight: 500;
     }
 
-    /* Layout Peta & Info */
-    .map-section {
+    .two-col {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
       gap: 1rem;
+      margin-top: 0.6rem;
     }
 
-    @media (min-width: 850px) {
-      .map-section {
-        grid-template-columns: 2.2fr 1fr;
-      }
+    .subbox {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
     }
 
-    .map-wrapper {
-      position: relative;
+    .subbox h4 {
+      color: var(--navy);
+      margin-bottom: 0.4rem;
+      font-size: 0.98rem;
+    }
+
+    ul.list {
+      margin-left: 1.25rem;
+      margin-top: 0.4rem;
+    }
+
+    ul.list li {
+      margin-bottom: 0.5rem;
+      font-size: 0.94rem;
     }
 
     #map {
       width: 100%;
-      height: 480px;
+      height: 430px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+      border: 1px solid #cbd5e1;
+      margin-top: 0.75rem;
     }
 
-    .map-sidebar {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
+    .info-panel {
+      margin-top: 0.9rem;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--navy);
+      font-size: 0.92rem;
     }
 
-    .info-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.8rem;
-    }
-
-    .info-card h4 {
-      font-size: 0.85rem;
-      color: var(--navy-dark);
-      margin-bottom: 0.35rem;
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.75rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .legend-color {
-      width: 16px;
-      height: 16px;
-      border-radius: 4px;
-      display: inline-block;
-    }
-
-    /* Tables */
-    .table-responsive {
+    .table-wrap {
       overflow-x: auto;
-      margin: 0.75rem 0;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      margin-top: 0.75rem;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.82rem;
-      text-align: left;
+      font-size: 0.88rem;
     }
 
     th, td {
-      padding: 0.5rem 0.75rem;
-      border-bottom: 1px solid var(--border);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
     }
 
     th {
-      background: #f1f5f9;
-      color: var(--navy-dark);
+      background: #eef3f8;
+      color: var(--navy);
       font-weight: 600;
     }
 
-    .badge {
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 600;
-    }
-
-    .badge-danger { background: #fee2e2; color: #b91c1c; }
-    .badge-warning { background: #fef3c7; color: #b45309; }
-    .badge-success { background: #dcfce7; color: #15803d; }
-
-    /* Team Members Grid */
-    .team-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 0.75rem;
-      margin-top: 0.75rem;
-    }
-
-    .team-card {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.65rem 0.85rem;
-      font-size: 0.82rem;
-    }
-
-    .team-card strong {
-      color: var(--navy-dark);
-      display: block;
-    }
-
-    .team-card span {
-      color: var(--muted);
-      font-size: 0.75rem;
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
     footer {
-      background: var(--navy-dark);
-      color: #94a3b8;
       text-align: center;
-      padding: 2rem 1rem;
-      font-size: 0.8rem;
+      padding: 1.75rem 1rem 2.5rem;
+      color: var(--muted);
+      font-size: 0.88rem;
     }
 
-    footer p {
-      color: #cbd5e1;
-    }
-
-    /* Mobile Responsive Optimizations */
     @media (max-width: 600px) {
-      body { padding: 0; }
-      main { margin-top: 0.5rem; padding: 0 0.5rem; gap: 1rem; }
-      section.card { padding: 1.1rem; border-radius: 12px; }
-      #map { height: 320px; }
-      .nav-links { font-size: 0.75rem; }
+      section.card {
+        padding: 1.2rem;
+      }
+
+      #map {
+        height: 340px;
+      }
     }
   </style>
 </head>
 <body>
-
-  <!-- Top Navigation -->
   <nav class="topnav">
-    <div class="nav-container">
-      <a href="#" class="nav-brand">
-        <img src="17183667197083663708.png" alt="ITS Logo" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/1/1a/Logo_ITS_biru.png'" />
-        <span>TOD 3D Purabaya</span>
-      </a>
+    <div class="nav-inner">
+      <a class="nav-brand" href="#opening">TOD 3D Purabaya</a>
       <div class="nav-links">
         <a href="#pendahuluan">Pendahuluan</a>
+        <a href="#ruang-lingkup">Ruang Lingkup</a>
         <a href="#peta">Peta Interaktif</a>
-        <a href="#diversity">Diversity</a>
-        <a href="#design">Design</a>
-        <a href="#density">Density</a>
-        <a href="#penutup">Rekomendasi</a>
+        <a href="#analisis">Analisis 3D</a>
+        <a href="#rekomendasi">Rekomendasi</a>
       </div>
     </div>
   </nav>
 
-  <!-- Hero Header -->
-  <header class="hero">
-    <div class="hero-container">
-      <img class="logo-its" src="17183667197083663708.png" alt="ITS Logo" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/1/1a/Logo_ITS_biru.png'" />
-      <div class="tag">Tugas Besar Sistem Transportasi (B) 2026</div>
-      <h1>Analisis Kesesuaian Ruang Berbasis Konsep Transit Oriented Development (TOD) 3D</h1>
-      <p class="subtitle">Studi Kasus: Kawasan Terminal Penumpang Tipe A Purabaya, Bungurasih, Sidoarjo — Surabaya</p>
-      
-      <div class="meta-team">
-        <span>Dosen: <strong>Siti Nurlaela, S.T., M.COM., Ph.D.</strong> &amp; <strong>Caesaryo Arif Wibowo, S.PWK., M.PWK.</strong></span>
-      </div>
+  <header class="opening" id="opening">
+    <div class="opening-badge">Departemen Perencanaan Wilayah dan Kota • ITS • Sistem Transportasi (B)</div>
+    <h1>Analisis Kesesuaian Ruang Berbasis Konsep Transit Oriented Development (TOD) 3D: Kawasan Terminal Purabaya, Bungurasih</h1>
+    <p class="lead">
+      Kajian kesesuaian pemanfaatan ruang dan lingkungan pejalan kaki di sekitar simpul transportasi regional Terminal Purabaya berdasarkan tiga dimensi utama TOD—<strong>Density</strong>, <strong>Diversity</strong>, dan <strong>Design</strong>—pada radius 0–400 meter dan 400–800 meter.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#pendahuluan">Baca Pendahuluan</a>
+      <a class="btn btn-secondary" href="#peta">Buka Peta Interaktif</a>
+    </div>
+    <div class="opening-meta">
+      <div><strong>Dosen Pembimbing:</strong> Siti Nurlaela, S.T., M.COM., Ph.D. &amp; Caesaryo Arif Wibowo, S.PWK., M.PWK.</div>
+      <div><strong>Penyusun:</strong> Mochammad Rheza Adi Putra (5015251007), Desita Eka Putri (5015251015), Nailassyra Ramadhani (5015251059), Putri Balqis Yuseva Burhanudin (5015251097), Flora Azizan Rimra (5015251142)</div>
     </div>
   </header>
 
   <main>
-    <!-- Bab I: Pendahuluan -->
     <section class="card" id="pendahuluan">
-      <h2>1. Pendahuluan &amp; Ruang Lingkup</h2>
+      <h2>BAB I — Pendahuluan</h2>
+      <h3>1.1 Latar Belakang</h3>
       <p>
-        Pertumbuhan penduduk dan aktivitas ekonomi di Metropolitan Surabaya meningkatkan kebutuhan pergerakan, yang sayangnya diiringi lonjakan kendaraan pribadi mencapai 3.259.661 unit pada tahun 2020. Penataan ruang berorientasi transit melalui konsep <strong>Transit Oriented Development (TOD)</strong> sangat diperlukan untuk mengintegrasikan simpul transportasi dengan tata guna lahan (Permen ATR/BPN No. 16 Tahun 2017).
+        Pertumbuhan penduduk dan aktivitas ekonomi di wilayah metropolitan Surabaya meningkatkan kebutuhan pergerakan, sementara penggunaan kendaraan pribadi terus bertambah. Jumlah kendaraan bermotor di Kota Surabaya mencapai 3.259.661 unit pada tahun 2020 (sekitar 15% dari seluruh kendaraan bermotor di Jawa Timur), sehingga menuntut pengembangan angkutan umum yang terintegrasi dengan tata ruang.
       </p>
-      
-      <div class="kpi-container">
-        <div class="kpi-box">
-          <span class="num">0 – 400 m</span>
-          <span class="label">Zona Primer (Area Inti Transit)</span>
-        </div>
-        <div class="kpi-box">
-          <span class="num">400 – 800 m</span>
-          <span class="label">Zona Sekunder (Area Penyangga)</span>
-        </div>
-        <div class="kpi-box">
-          <span class="num">3D Framework</span>
-          <span class="label">Density, Diversity, Design</span>
-        </div>
-      </div>
-
       <p>
-        <strong>Terminal Purabaya</strong> di Desa Bungurasih, Kecamatan Waru, Kabupaten Sidoarjo merupakan simpul transportasi regional utama. Kajian ini menggunakan batasan spasial radius 400m dan 800m untuk mengevaluasi tingkat kesesuaian ruang berbasis prinsip 3D.
+        Pendekatan <strong>Transit Oriented Development (TOD)</strong> mengintegrasikan penggunaan lahan dengan transportasi umum melalui lingkungan yang padat, beragam, dan ramah pejalan kaki, serta diatur di Indonesia melalui <strong>Permen ATR/BPN No. 16 Tahun 2017</strong>. <strong>Terminal Purabaya</strong> merupakan terminal penumpang tipe A di Desa Bungurasih, Kecamatan Waru, Kabupaten Sidoarjo yang menghubungkan Surabaya dengan berbagai wilayah di Pulau Jawa dan luar Pulau Jawa, sehingga penting dikaji tingkat kesesuaian ruangnya berdasarkan dimensi <strong>Density</strong>, <strong>Diversity</strong>, dan <strong>Design</strong>.
       </p>
 
-      <h3>Tim Penyusun (Kelompok):</h3>
-      <div class="team-grid">
-        <div class="team-card"><strong>Mochammad Rheza Adi P.</strong><span>5015251007</span></div>
-        <div class="team-card"><strong>Desita Eka Putri</strong><span>5015251015</span></div>
-        <div class="team-card"><strong>Nailassyra Ramadhani</strong><span>5015251059</span></div>
-        <div class="team-card"><strong>Putri Balqis Y. B.</strong><span>5015251097</span></div>
-        <div class="team-card"><strong>Flora Azizan Rimra</strong><span>5015251142</span></div>
+      <div class="two-col">
+        <div class="subbox">
+          <h4>1.2 Rumusan Masalah</h4>
+          <ul class="list">
+            <li>Bagaimana tingkat kepadatan penduduk (<em>density</em>) di kawasan Terminal Purabaya berdasarkan persebaran penduduk?</li>
+            <li>Bagaimana tingkat keberagaman penggunaan lahan (<em>diversity</em>) dan kondisi desain kawasan (<em>design</em>) berdasarkan jaringan jalan serta kelayakan jalur pejalan kaki?</li>
+            <li>Bagaimana tingkat kesesuaian ruang berdasarkan prinsip TOD 3D serta bagian kawasan mana yang perlu diprioritaskan untuk pengembangan lebih lanjut?</li>
+          </ul>
+        </div>
+        <div class="subbox">
+          <h4>1.3 Tujuan &amp; 1.6 Signifikansi</h4>
+          <ul class="list">
+            <li>Mengidentifikasi tingkat kepadatan penduduk serta menganalisis keberagaman fungsi lahan dan kualitas jaringan pejalan kaki pada zona TOD.</li>
+            <li>Menentukan bagian kawasan yang telah sesuai maupun yang perlu perbaikan agar dapat menjadi masukan penataan ruang kawasan potensial TOD yang terintegrasi dan berkelanjutan.</li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <!-- Peta Interaktif -->
+    <section class="card" id="ruang-lingkup">
+      <h2>1.4 &amp; 1.5 Ruang Lingkup dan Wilayah Penelitian</h2>
+      <p>
+        Wilayah kajian berada di sekitar <strong>Terminal Purabaya</strong> (Desa Bungurasih, Kecamatan Waru, Kabupaten Sidoarjo) dengan batas radius <strong>400 meter</strong> dan <strong>800 meter</strong> mengacu pada Permen ATR/BPN No. 16 Tahun 2017. Pada bagian utara radius kajian bersinggungan dengan batas administrasi Kecamatan Gayungan, Kota Surabaya, dan bagian tengah ke utara masuk wilayah Kecamatan Waru, Kabupaten Sidoarjo.
+      </p>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <strong>0 – 400 m</strong>
+          <span>Zona Primer (Area Inti TOD • 551.337 m²)</span>
+        </div>
+        <div class="stat-box">
+          <strong>400 – 800 m</strong>
+          <span>Zona Sekunder (Area Luar • 1.542.485 m²)</span>
+        </div>
+        <div class="stat-box">
+          <strong>0,6499 → 0,7068</strong>
+          <span>Entropy Index (Primer → Sekunder)</span>
+        </div>
+        <div class="stat-box">
+          <strong>19 / 20 (95%)</strong>
+          <span>Segmen Jalan Kategori Not Walkable</span>
+        </div>
+      </div>
+    </section>
+
     <section class="card" id="peta">
-      <h2>2. Peta Interaktif Kawasan TOD Terminal Purabaya</h2>
-      <p><em>Klik marker terminal, lingkaran radius, atau segmen jalan berwarna di bawah ini untuk melihat data analisis langsung:</em></p>
-      
-      <div class="map-section">
-        <div class="map-wrapper">
-          <div id="map"></div>
-        </div>
-        <div class="map-sidebar">
-          <div class="info-card" id="map-info">
-            <h4>Informasi Fitur Terpilih</h4>
-            <p id="info-text" style="font-size: 0.8rem; color: var(--muted); margin: 0;">
-              Klik salah satu elemen di peta untuk memunculkan ringkasan data analisis.
-            </p>
-          </div>
-          <div class="info-card">
-            <h4>Legenda Peta</h4>
-            <div class="legend-item"><span class="legend-color" style="background: #2563eb; opacity: 0.6;"></span> Radius 400 m (Zona Primer)</div>
-            <div class="legend-item"><span class="legend-color" style="background: #dc2626; opacity: 0.4;"></span> Radius 800 m (Zona Sekunder)</div>
-            <div class="legend-item"><span class="legend-color" style="background: #15803d;"></span> Walkable (>70)</div>
-            <div class="legend-item"><span class="legend-color" style="background: #d97706;"></span> Waiting to Walk (50–70)</div>
-            <div class="legend-item"><span class="legend-color" style="background: #dc2626;"></span> Not Walkable (&lt;50)</div>
-          </div>
-        </div>
+      <h2>Peta Interaktif TOD 3D — Kawasan Terminal Purabaya</h2>
+      <p>
+        Klik marker terminal, lingkaran radius (400 m &amp; 800 m), atau garis segmen jalan untuk melihat detailnya.
+      </p>
+      <div id="map"></div>
+      <div class="info-panel" id="info-panel">
+        <strong>Info Terpilih:</strong> Belum ada elemen peta yang diklik. Coba klik ikon Terminal Purabaya atau garis jalan pada peta.
       </div>
     </section>
 
-    <!-- Diversity (Entropy Index) -->
-    <section class="card" id="diversity">
-      <h2>3. Diversity — Entropy Index (Keberagaman Fungsi Lahan)</h2>
+    <section class="card" id="analisis">
+      <h2>BAB III — Ringkasan Hasil Analisis TOD 3D</h2>
+      <h3>3.2.1 &amp; 3.3.1 Diversity — Entropy Index</h3>
       <p>
-        Keberagaman penggunaan lahan dihitung menggunakan <strong>Entropy Index (LUM)</strong> dengan rentang 0 hingga 1. Semakin mendekati 1, pemanfaatan ruang semakin beragam (<em>mixed-use</em>).
+        Nilai <em>Entropy Index</em> (LUM) pada zona primer (0–400 m, <em>k</em> = 6) sebesar <strong>0,6499</strong> dengan dominasi Kawasan Permukiman Perkotaan (337.407 m²; <em>Pi</em> = 0,6120) dan Kawasan Transportasi (103.511 m²; <em>Pi</em> = 0,1877). Pada zona sekunder (400–800 m, <em>k</em> = 5), nilai meningkat menjadi <strong>0,7068</strong> karena distribusi permukiman (55,85%), kawasan peruntukan industri (25,71%), dan badan jalan (12,67%) lebih merata.
       </p>
-      
-      <div class="kpi-container">
-        <div class="kpi-box">
-          <span class="num">0,6499</span>
-          <span class="label">Entropy Index Zona Primer (k=6)</span>
-        </div>
-        <div class="kpi-box">
-          <span class="num">0,7068</span>
-          <span class="label">Entropy Index Zona Sekunder (k=5)</span>
-        </div>
-      </div>
 
-      <div class="table-responsive">
+      <h3>3.2.2 &amp; 3.3.2 Design — Walkability Index Value</h3>
+      <p>
+        Dari 20 segmen jalan yang dievaluasi berdasarkan 6 subvariabel (perawatan &amp; kebersihan, permukaan jalur, fasilitas penyeberangan, fasilitas pendukung pedestrian, hambatan/penghalang, serta infrastruktur disabilitas), sebanyak <strong>19 segmen (95%)</strong> masuk kategori <em>Not Walkable</em> (&lt;50) dan <strong>1 segmen (5%)</strong>, yaitu <strong>Bungurasih Timur</strong> (skor <strong>53,00</strong>), masuk kategori <em>Waiting to Walk</em> (50–70). Rata-rata skor akhir keseluruhan sebesar <strong>34,70</strong> (zona primer rata-rata <strong>48,83</strong>; zona sekunder rata-rata <strong>33,13</strong>; skor terendah <strong>13,67</strong> pada Jl. Joyoboyo, Jl. Siwalankerto 3 A, Jl. Letjen Sutoyo, dan Jl. Brigjend Katamso).
+      </p>
+
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Penggunaan Lahan</th>
-              <th>Luas Zona Primer (0-400m)</th>
-              <th>Pi (Primer)</th>
-              <th>Luas Zona Sekunder (400-800m)</th>
-              <th>Pi (Sekunder)</th>
+              <th>Segmen Jalan (Contoh Utama)</th>
+              <th class="num">Rata-Rata</th>
+              <th class="num">Final Score</th>
+              <th>Kategori</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>Kawasan Permukiman Perkotaan</td><td>337.407 m²</td><td>0,6120</td><td>861.546 m²</td><td>0,5585</td></tr>
-            <tr><td>Kawasan Peruntukan Industri</td><td>33.114 m²</td><td>0,0601</td><td>396.553 m²</td><td>0,2571</td></tr>
-            <tr><td>Kawasan Transportasi</td><td>103.511 m²</td><td>0,1877</td><td>-</td><td>-</td></tr>
-            <tr><td>Ruang Terbuka Hijau (RTH)</td><td>56.954 m²</td><td>0,1033</td><td>59.480 m²</td><td>0,0386</td></tr>
-            <tr><td>Badan Jalan</td><td>12.402 m²</td><td>0,0225</td><td>195.370 m²</td><td>0,1267</td></tr>
-            <tr><td>Badan Air</td><td>7.950 m²</td><td>0,0144</td><td>29.537 m²</td><td>0,0191</td></tr>
-            <tr style="font-weight: bold; background: #f8fafc;">
-              <td>Total Luas</td>
-              <td>551.337 m²</td>
-              <td>1,0000</td>
-              <td>1.542.485 m²</td>
-              <td>1,0000</td>
+            <tr>
+              <td>Bungurasih Timur</td>
+              <td class="num">3,50</td>
+              <td class="num">53,00</td>
+              <td>Waiting to Walk</td>
+            </tr>
+            <tr>
+              <td>Jalan Dukuh Menanggal / Antar Penumpang</td>
+              <td class="num">2,67</td>
+              <td class="num">44,67</td>
+              <td>Not Walkable</td>
+            </tr>
+            <tr>
+              <td>Jalan Yos Sudarso</td>
+              <td class="num">2,33</td>
+              <td class="num">38,00</td>
+              <td>Not Walkable</td>
+            </tr>
+            <tr>
+              <td>Jalan Joyoboyo / Brigjend Katamso</td>
+              <td class="num">1,00</td>
+              <td class="num">13,67</td>
+              <td>Not Walkable</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p style="font-size: 0.85rem; color: var(--muted);">
-        <em>Temuan:</em> Zona primer didominasi permukiman (61,20%). Pada zona sekunder, indeks entropi naik menjadi 0,7068 karena proporsi permukiman dan industri lebih berimbang, meski fungsi transportasi murni berada di dalam area inti.
+
+      <h3>3.2.3 &amp; 3.3.3 Density — Dasymetric Mapping</h3>
+      <p>
+        Analisis kepadatan penduduk dan bangunan menggunakan pendekatan <em>dasymetric mapping</em> pada sistem koordinat <strong>EPSG:32749</strong> dengan mengintegrasikan data <strong>LULC</strong> (area hunian dan nonhunian), <strong>GHSL (GHS-POP)</strong>, dan <strong>GHSL (GHS-BUILT-S)</strong> pada radius 0–400 m dan 400–800 m.
       </p>
     </section>
 
-    <!-- Design (Walkability Index) -->
-    <section class="card" id="design">
-      <h2>4. Design — Walkability Index Value</h2>
-      <p>
-        Evaluasi jalur pejalan kaki menggunakan parameter Walkability Index (skala 1–5, bobot disesuaikan). Hasilnya menunjukkan bahwa <strong>95% segmen jalan (19 dari 20 segmen) berstatus Not Walkable</strong>.
-      </p>
-
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>Segmen Jalan</th>
-              <th>WI 1</th>
-              <th>WI 2</th>
-              <th>WI 3</th>
-              <th>WI 4</th>
-              <th>WI 5</th>
-              <th>WI 6</th>
-              <th>Skor Akhir</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>Bungurasih Timur</td><td>4</td><td>5</td><td>5</td><td>2</td><td>4</td><td>1</td><td><strong>53,00</strong></td><td><span class="badge badge-warning">Waiting to Walk</span></td></tr>
-            <tr><td>Jalan Dukuh Menanggal</td><td>4</td><td>5</td><td>1</td><td>2</td><td>3</td><td>1</td><td><strong>44,67</strong></td><td><span class="badge badge-danger">Not Walkable</span></td></tr>
-            <tr><td>Jalan Antar Penumpang</td><td>4</td><td>5</td><td>1</td><td>2</td><td>3</td><td>1</td><td><strong>44,67</strong></td><td><span class="badge badge-danger">Not Walkable</span></td></tr>
-            <tr><td>Jalan Yos Sudarso</td><td>4</td><td>4</td><td>1</td><td>1</td><td>3</td><td>1</td><td><strong>38,00</strong></td><td><span class="badge badge-danger">Not Walkable</span></td></tr>
-            <tr><td>Jalan Joyoboyo</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td><strong>13,67</strong></td><td><span class="badge badge-danger">Not Walkable</span></td></tr>
-            <tr><td>Jalan Brigjend Katamso</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td><strong>13,67</strong></td><td><span class="badge badge-danger">Not Walkable</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p style="font-size: 0.85rem; color: var(--muted);">
-        *WI 1: Kebersihan &amp; Perawatan, WI 2: Permukaan, WI 3: Penyeberangan, WI 4: Fasilitas Pendukung, WI 5: Hambatan/PKL, WI 6: Infrastruktur Disabilitas.
-      </p>
-    </section>
-
-    <!-- Density -->
-    <section class="card" id="density">
-      <h2>5. Density — Dasymetric Mapping</h2>
-      <p>
-        Pendekatan <strong>Dasymetric Mapping</strong> (EPSG:32749) digunakan untuk memetakan distribusi penduduk secara presisi dengan memadukan data Land Use (LULC), data kependudukan Global Human Settlement Layer (GHS-POP), dan luas permukaan bangunan (GHS-BUILT-S).
-      </p>
-      <div class="kpi-container">
-        <div class="kpi-box">
-          <span class="num">GHS-POP &amp; GHS-BUILT-S</span>
-          <span class="label">Dasar Estimasi Distribusi Penduduk</span>
-        </div>
-        <div class="kpi-box">
-          <span class="num">Areal Weighting</span>
-          <span class="label">Disagregasi Spasial per Piksel</span>
-        </div>
-      </div>
-      <p>
-        Hasil analisis dasymetric menunjukkan konsentrasi penduduk tertinggi berada di permukiman padat di luar area operasional terminal (zona sekunder), sementara area inti didominasi oleh pergerakan pengguna transit dan fungsi komersial penunjang transportasi.
-      </p>
-    </section>
-
-    <!-- Penutup & Rekomendasi -->
-    <section class="card" id="penutup">
-      <h2>6. Kesimpulan &amp; Arahan Rekomendasi</h2>
-      <p><strong>Kesimpulan Utama:</strong></p>
-      <ul style="margin-left: 1.25rem; margin-bottom: 1rem; font-size: 0.9rem;">
-        <li><strong>Diversity:</strong> Cukup baik (0,6499 zona primer &amp; 0,7068 zona sekunder), namun didominasi permukiman perkotaan.</li>
-        <li><strong>Design:</strong> Sangat kurang (95% Not Walkable, rata-rata skor 34,70). Hanya Bungurasih Timur yang berstatus *Waiting to Walk*.</li>
-        <li><strong>Density:</strong> Konsentrasi penduduk lebih tinggi di zona sekunder dibanding area inti terminal.</li>
-      </ul>
-      
-      <p><strong>Rekomendasi Utama:</strong></p>
-      <ul style="margin-left: 1.25rem; font-size: 0.9rem;">
-        <li>Peningkatan desain pedestrian, penyeberangan aman, penataan PKL &amp; parkir liar, serta fasilitas disabilitas (guiding block &amp; ramp).</li>
-        <li>Penerapan konsep mixed-use dan intensifikasi fungsi penunjang transit pada zona inti (0-400m).</li>
-        <li>Koordinasi tata ruang terintegrasi lintas batas administrasi Kabupaten Sidoarjo dan Kota Surabaya.</li>
+    <section class="card" id="rekomendasi">
+      <h2>BAB IV — Rekomendasi Pengembangan</h2>
+      <ul class="list">
+        <li><strong>Density:</strong> Mendorong hunian dan kegiatan berintensitas sedang hingga tinggi pada zona prioritas dengan tetap memperhatikan KDB dan KLB.</li>
+        <li><strong>Diversity:</strong> Mengembangkan fungsi campuran (perdagangan dan jasa, fasilitas umum, perkantoran) pada zona dengan nilai entropi rendah.</li>
+        <li><strong>Design:</strong> Memprioritaskan perbaikan segmen <em>Not Walkable</em>, terutama permukaan pedestrian dan konflik antarmoda, menata PKL dan parkir yang menghalangi trotoar, serta melengkapi fasilitas penyeberangan, <em>guiding block</em>, <em>ramp</em>, dan penerangan jalan.</li>
+        <li><strong>Kebijakan &amp; Penelitian Lanjutan:</strong> Memperkuat koordinasi Pemerintah Kabupaten Sidoarjo dan Kota Surabaya, mengkaji penetapan kawasan sebagai TOD potensial, serta melakukan observasi lapangan langsung untuk walkability dan pengembangan ke kerangka 5D atau 7D.</li>
       </ul>
     </section>
   </main>
 
   <footer>
-    <p>Departemen Perencanaan Wilayah dan Kota — Institut Teknologi Sepuluh Nopember (ITS)</p>
-    <p style="font-size: 0.72rem; margin-top: 0.5rem; color: #64748b;">Laporan Sistem Transportasi (B) • 2026</p>
+    Departemen Perencanaan Wilayah dan Kota — ITS • Laporan Sistem Transportasi (B), 2026
   </footer>
 
-  <!-- Leaflet JS untuk Peta Interaktif -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
   <script>
     const purabayaCoord = [-7.3418, 112.7209];
+
     const map = L.map("map").setView(purabayaCoord, 15);
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -628,74 +503,68 @@
       attribution: "&copy; OpenStreetMap contributors"
     }).addTo(map);
 
-    const infoText = document.getElementById("info-text");
+    const infoPanel = document.getElementById("info-panel");
 
-    function updateInfo(title, content) {
-      infoText.innerHTML = `<strong>${title}</strong><br/><span style="display:block;margin-top:0.35rem;font-size:0.8rem;">${content}</span>`;
+    function setInfo(htmlText) {
+      infoPanel.innerHTML = "<strong>Info Terpilih:</strong> " + htmlText;
     }
 
-    // Radius 800m
     const r800 = L.circle(purabayaCoord, {
       radius: 800,
       color: "#dc2626",
       fillColor: "#fca5a5",
-      fillOpacity: 0.12,
+      fillOpacity: 0.14,
       weight: 2
     }).addTo(map);
-    r800.bindPopup("<strong>Radius 800 m (Zona Sekunder)</strong><br/>Entropy Index: 0,7068<br/>Luas: 1.542.485 m²");
+    r800.bindPopup("<strong>Radius 800 m (Zona Sekunder)</strong><br/>Entropy Index (LUM): 0,7068");
     r800.on("click", () => {
-      updateInfo("Zona Sekunder (400–800 m)", "Entropy Index: 0,7068 (Keberagaman baik). Didominasi permukiman &amp; industri. Rata-rata Walkability: 33,13.");
+      setInfo("Zona Sekunder (Radius 400–800 m) — Nilai Entropy Index: <strong>0,7068</strong>.");
     });
 
-    // Radius 400m
     const r400 = L.circle(purabayaCoord, {
       radius: 400,
       color: "#2563eb",
       fillColor: "#93c5fd",
-      fillOpacity: 0.2,
+      fillOpacity: 0.22,
       weight: 2
     }).addTo(map);
-    r400.bindPopup("<strong>Radius 400 m (Zona Primer)</strong><br/>Entropy Index: 0,6499<br/>Luas: 551.337 m²");
+    r400.bindPopup("<strong>Radius 400 m (Zona Primer)</strong><br/>Entropy Index (LUM): 0,6499");
     r400.on("click", () => {
-      updateInfo("Zona Primer (0–400 m)", "Area Inti Terminal Purabaya. Entropy Index: 0,6499. Rata-rata Walkability: 48,83. Luas: 551.337 m².");
+      setInfo("Zona Primer (Radius 0–400 m) — Nilai Entropy Index: <strong>0,6499</strong>.");
     });
 
-    // Marker Terminal Purabaya
-    const marker = L.marker(purabayaCoord).addTo(map);
-    marker.bindPopup("<strong>Terminal Penumpang Tipe A Purabaya</strong><br/>Simpul Transit Utama Bungurasih, Sidoarjo.");
-    marker.on("click", () => {
-      updateInfo("Terminal Purabaya (Simpul Transit)", "Terminal tipe A regional yang menghubungkan Surabaya dengan berbagai kota di Pulau Jawa. Pusat analisis TOD 3D.");
+    const terminalMarker = L.marker(purabayaCoord).addTo(map);
+    terminalMarker.bindPopup("<strong>Terminal Purabaya</strong><br/>Simpul transit utama Bungurasih.");
+    terminalMarker.on("click", () => {
+      setInfo("Terminal Penumpang Tipe A Purabaya — Pusat simpul transit kawasan studi.");
     });
 
-    // Segmen: Bungurasih Timur
-    const segBT = L.polyline([[-7.3435, 112.7185], [-7.3446, 112.7205]], {
-      color: "#d97706",
-      weight: 5
-    }).addTo(map);
-    segBT.bindPopup("<strong>Bungurasih Timur</strong><br/>Skor: 53,00 (Waiting to Walk)");
-    segBT.on("click", () => {
-      updateInfo("Bungurasih Timur", "Skor Walkability: 53,00 (Waiting to Walk). Merupakan satu-satunya segmen dengan skor di atas 50.");
+    const bungurasihTimur = L.polyline(
+      [
+        [-7.3435, 112.7185],
+        [-7.3446, 112.7205]
+      ],
+      { color: "#d97706", weight: 5 }
+    ).addTo(map);
+    bungurasihTimur.bindPopup("<strong>Bungurasih Timur</strong><br/>Skor Walkability: 53,00 (Waiting to Walk)");
+    bungurasihTimur.on("click", () => {
+      setInfo("Segmen <strong>Bungurasih Timur</strong> — Skor Walkability: <strong>53,00</strong> (<em>Waiting to Walk</em>).");
     });
 
-    // Segmen: Jl. Joyoboyo
-    const segJoyo = L.polyline([[-7.3355, 112.7235], [-7.3385, 112.7242]], {
-      color: "#dc2626",
-      weight: 5
-    }).addTo(map);
-    segJoyo.bindPopup("<strong>Jl. Joyoboyo</strong><br/>Skor: 13,67 (Not Walkable)");
-    segJoyo.on("click", () => {
-      updateInfo("Jalan Joyoboyo", "Skor Walkability: 13,67 (Not Walkable). Trotoar tidak memadai dan terhalang hambatan fisik.");
-    });
-
-    // Segmen: Jl. Dukuh Menanggal
-    const segDukuh = L.polyline([[-7.3388, 112.7200], [-7.3392, 112.7240]], {
-      color: "#dc2626",
-      weight: 4
-    }).addTo(map);
-    segDukuh.bindPopup("<strong>Jl. Dukuh Menanggal</strong><br/>Skor: 44,67 (Not Walkable)");
-    segDukuh.on("click", () => {
-      updateInfo("Jalan Dukuh Menanggal", "Skor Walkability: 44,67 (Not Walkable). Fasilitas pejalan kaki kurang terintegrasi.");
+    const jlJoyoboyo = L.polyline(
+      [
+        [-7.3355, 112.7235],
+        [-7.3385, 112.7242]
+      ],
+      { color: "#dc2626", weight: 5 }
+    ).addTo(map);
+    jlJoyoboyo.bindPopup("<strong>Jl. Joyoboyo</strong><br/>Skor Walkability: 13,67 (Not Walkable)");
+    jlJoyoboyo.on("click", () => {
+      setInfo("Segmen <strong>Jl. Joyoboyo</strong> — Skor Walkability: <strong>13,67</strong> (<em>Not Walkable</em>).");
     });
   </script>
 </body>
 </html>
+```[cite: 2, 4, 6]
+
+Setelah di-*commit* ke branch `main`, tunggu sekitar 1–2 menit lalu *refresh* `rheza10.github.io/Tubes-Sistrans/` (di HP maupun laptop) untuk melihat bagian pembuka dan pendahuluannya[cite: 4, 6].
