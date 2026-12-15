@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peta Interaktif TOD 3D — Terminal Purabaya</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 1.5rem;
+      background: #f3f6f9;
+      color: #17222e;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #dce4ec;
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 0.4rem;
+      color: #0c2c54;
+    }
+
+    p.sub {
+      color: #556677;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    #map {
+      width: 100%;
+      height: 430px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .info-panel {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      background: #e8f1fc;
+      color: #0c2c54;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Peta Interaktif TOD 3D — Kawasan Terminal Purabaya</h1>
+    <p class="sub">
+      Klik marker terminal, lingkaran radius (400 m &amp; 800 m), atau garis segmen jalan untuk melihat detailnya.
+    </p>
+
+    <div id="map"></div>
+
+    <div class="info-panel" id="info-panel">
+      <strong>Info Terpilih:</strong> Belum ada elemen peta yang diklik. Coba klik ikon Terminal Purabaya atau garis jalan pada peta.
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script>
+    // Koordinat sekitar Terminal Purabaya, Bungurasih
+    const purabayaCoord = [-7.3418, 112.7209];
+
+    const map = L.map("map").setView(purabayaCoord, 15);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const infoPanel = document.getElementById("info-panel");
+
+    function setInfo(htmlText) {
+      infoPanel.innerHTML = "<strong>Info Terpilih:</strong> " + htmlText;
+    }
+
+    // Radius 800 m (Zona Sekunder)
+    const r800 = L.circle(purabayaCoord, {
+      radius: 800,
+      color: "#dc2626",
+      fillColor: "#fca5a5",
+      fillOpacity: 0.14,
+      weight: 2
+    }).addTo(map);
+    r800.bindPopup("<strong>Radius 800 m (Zona Sekunder)</strong><br/>Entropy Index (LUM): 0,7068");
+    r800.on("click", () => {
+      setInfo("Zona Sekunder (Radius 400–800 m) — Nilai Entropy Index: <strong>0,7068</strong>.");
+    });
+
+    // Radius 400 m (Zona Primer)
+    const r400 = L.circle(purabayaCoord, {
+      radius: 400,
+      color: "#2563eb",
+      fillColor: "#93c5fd",
+      fillOpacity: 0.22,
+      weight: 2
+    }).addTo(map);
+    r400.bindPopup("<strong>Radius 400 m (Zona Primer)</strong><br/>Entropy Index (LUM): 0,6499");
+    r400.on("click", () => {
+      setInfo("Zona Primer (Radius 0–400 m) — Nilai Entropy Index: <strong>0,6499</strong>.");
+    });
+
+    // Marker Terminal Purabaya
+    const terminalMarker = L.marker(purabayaCoord).addTo(map);
+    terminalMarker.bindPopup("<strong>Terminal Purabaya</strong><br/>Simpul transit utama Bungurasih.");
+    terminalMarker.on("click", () => {
+      setInfo("Terminal Penumpang Tipe A Purabaya — Pusat simpul transit kawasan studi.");
+    });
+
+    // Contoh segmen jalan: Bungurasih Timur (Waiting to Walk - 53,00)
+    const bungurasihTimur = L.polyline(
+      [
+        [-7.3435, 112.7185],
+        [-7.3446, 112.7205]
+      ],
+      { color: "#d97706", weight: 5 }
+    ).addTo(map);
+    bungurasihTimur.bindPopup("<strong>Bungurasih Timur</strong><br/>Skor Walkability: 53,00 (Waiting to Walk)");
+    bungurasihTimur.on("click", () => {
+      setInfo("Segmen <strong>Bungurasih Timur</strong> — Skor Walkability: <strong>53,00</strong> (<em>Waiting to Walk</em>).");
+    });
+
+    // Contoh segmen jalan: Jl. Joyoboyo (Not Walkable - 13,67)
+    const jlJoyoboyo = L.polyline(
+      [
+        [-7.3355, 112.7235],
+        [-7.3385, 112.7242]
+      ],
+      { color: "#dc2626", weight: 5 }
+    ).addTo(map);
+    jlJoyoboyo.bindPopup("<strong>Jl. Joyoboyo</strong><br/>Skor Walkability: 13,67 (Not Walkable)");
+    jlJoyoboyo.on("click", () => {
+      setInfo("Segmen <strong>Jl. Joyoboyo</strong> — Skor Walkability: <strong>13,67</strong> (<em>Not Walkable</em>).");
+    });
+  </script>
+</body>
+</html>
